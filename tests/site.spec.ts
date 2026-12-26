@@ -24,7 +24,7 @@ const ready = (page: Page) => page.waitForLoadState('networkidle');
 const open = async (page: Page, lang: Lang, slug: Slug) => { await page.goto(link(lang, slug)); await ready(page); };
 /** The header is hidden while reading down, so go up before using it. */
 const toTop = async (page: Page) => { await page.evaluate(() => scrollTo(0, 0)); await expect(page.locator('.top')).toHaveClass('top'); };
-const angle = (page: Page) => page.locator('.spin').evaluate((e) => { const m = new DOMMatrix(getComputedStyle(e).transform); return Math.round((Math.atan2(m.b, m.a) * 180) / Math.PI); });
+const angle = (page: Page) => page.locator('.disc').evaluate((e) => { const m = new DOMMatrix(getComputedStyle(e).transform); return Math.round((Math.atan2(m.b, m.a) * 180) / Math.PI); });
 const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('zafran-basket') ?? '[]') as unknown);
 
 for (const lang of ['en', 'fa'] as const) {
@@ -73,65 +73,85 @@ for (const lang of ['en', 'fa'] as const) {
           await open(page, lang, slug);
           const at = `${slug} ${width}x${height}`;
           const m = await page.evaluate(() => ({
-            end: document.querySelector('.stage, .prod, .head')!.getBoundingClientRect().bottom,
-            action: document.querySelector('.stage .btn:not([hidden] *), .prod .btn')?.getBoundingClientRect().bottom ?? 0,
-            size: parseFloat(getComputedStyle(document.querySelector('h1.title, .nm:not([hidden]) h2')!).fontSize),
+            end: document.querySelector('.hero, .head')!.getBoundingClientRect().bottom,
+            action: document.querySelector('.hero .btn')?.getBoundingClientRect().bottom ?? 0,
+            size: parseFloat(getComputedStyle(document.querySelector('h1.title')!).fontSize),
           }));
           expect(Math.abs(m.end - height), at).toBeLessThanOrEqual(1);
           expect(m.action, at).toBeLessThanOrEqual(height);
-          expect(m.size, at).toBeLessThanOrEqual(116);
+          expect(m.size, at).toBeLessThanOrEqual(92);
         }
       }
     });
 
-    test('flower: scrolling, arrows and markers', async ({ page }) => {
+    test('contact on a laptop: the whole form is on the first screen', async ({ page }) => {
+      for (const [width, height] of [[1440, 900], [1366, 680]]) {
+        await page.setViewportSize({ width, height });
+        await open(page, lang, 'contact');
+        expect(await page.locator('.contact').evaluate((e) => e.getBoundingClientRect().bottom)).toBeLessThanOrEqual(height + 1);
+        await expect(page.locator('form .btn')).toBeInViewport({ ratio: 1 });
+      }
+    });
+
+    // the angle of the flower: 90 degrees when the first petal points at the words, one petal is 60
+    const start = lang === 'fa' ? 90 : -90, step = lang === 'fa' ? 60 : -60;
+    const shown = (page: Page) => page.locator('.nm.on h2');
+
+    test('flower: turns by itself, waits when asked to, and follows arrows, markers and petals', async ({ page }) => {
+      test.setTimeout(60_000);
       await open(page, lang, 'home');
-      const shown = page.locator('.nm:visible h2'), sign = lang === 'fa' ? 1 : -1;
-      await expect(shown).toHaveText(name(0));
-      await page.evaluate(() => scrollTo(0, (innerHeight * 0.6 * 2) / 5));
-      await expect(shown).toHaveText(name(2));
-      await expect.poll(() => angle(page)).toBe(sign * 120);
-      await expect(page.locator('.six .dia').nth(2)).toHaveClass('dia on');
-      await expect(page.locator('.orb').nth(2)).toHaveClass('orb on');
-      const y = await page.evaluate(() => scrollY);
+      await page.mouse.move(720, 20);
+      await expect(shown(page)).toHaveText(name(0));
+      await expect(shown(page)).toHaveText(name(1), { timeout: 6000 });
+      await expect.poll(() => angle(page)).toBe(start + step);
+      await expect(shown(page)).toHaveText(name(2), { timeout: 6000 });
+      await page.locator('.hold').click();
+      await expect(page.locator('.hold')).toHaveAttribute('aria-label', t('Start turning'));
+      await page.mouse.move(720, 20);
+      await page.waitForTimeout(4500);
+      await expect(shown(page)).toHaveText(name(2));
+      await expect(page.locator('.nm:visible')).toHaveCount(1);
       await page.locator('.arr.next').click();
-      await expect(shown).toHaveText(name(3));
+      await expect(shown(page)).toHaveText(name(3));
       await page.locator('.arr.prev').click();
-      await expect(shown).toHaveText(name(2));
-      expect(await page.evaluate(() => scrollY)).toBe(y);
-      await page.evaluate(() => scrollTo(0, 0));
-      await expect(shown).toHaveText(name(0));
+      await expect(shown(page)).toHaveText(name(2));
+      await page.locator('.six button').nth(0).click();
+      await expect(shown(page)).toHaveText(name(0));
       await page.locator('.arr.prev').click();
-      await expect(shown).toHaveText(name(5));
-      await expect.poll(() => angle(page)).toBe(sign * -60);
+      await expect(shown(page)).toHaveText(name(5));
+      await expect(page.locator('.six button').nth(5)).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('.pick .btn')).toHaveAttribute('href', link(lang, grades[5].id));
+      await expect.poll(() => angle(page)).toBe(start - step);
+      // a real click on the petal beside the chosen one, two places on
+      const box = (await page.locator('.leaf').nth(1).locator('path').first().boundingBox())!;
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(shown(page)).toHaveText(name(1));
+      expect(await page.evaluate(() => scrollY)).toBe(0);
     });
 
     test('flower: found where it was left after visiting a product and going back', async ({ page }) => {
       await open(page, lang, 'home');
-      await page.locator('.arr.next').click();
-      await page.evaluate(() => scrollTo(0, (innerHeight * 0.6 * 2) / 5));
-      await expect(page.locator('.nm:visible h2')).toHaveText(name(3));
-      const y = await page.evaluate(() => scrollY);
-      await page.locator('.nm:visible .btn').click();
+      await page.locator('.six button').nth(3).click();
+      await expect(shown(page)).toHaveText(name(3));
+      await page.locator('.pick .btn').click();
       await expect(page).toHaveURL(link(lang, grades[3].id));
-      await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
       await page.goBack();
       await expect(page).toHaveURL(link(lang, 'home'));
-      await expect(page.locator('.nm:visible h2')).toHaveText(name(3));
-      await expect.poll(() => page.evaluate((y) => Math.abs(scrollY - y), y)).toBeLessThan(3);
+      await expect(shown(page)).toHaveText(name(3));
     });
 
-    test('reduced motion: the arrows still work, nothing turns on scroll', async ({ page }) => {
+    test('reduced motion: nothing turns by itself, the arrows still work', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await open(page, lang, 'home');
+      await page.waitForTimeout(4500);
+      await expect(shown(page)).toHaveText(name(0));
       await page.locator('.arr.next').click();
-      await expect(page.locator('.nm:visible h2')).toHaveText(name(1));
-      expect(await page.evaluate(() => scrollY)).toBe(0);
-      expect(await angle(page)).toBe(lang === 'fa' ? 60 : -60);
+      await expect(shown(page)).toHaveText(name(1));
+      expect(await angle(page)).toBe(start + step);
       await open(page, lang, 'mongra');
       await page.mouse.wheel(0, 500);
       await page.waitForTimeout(300);
-      expect(await page.locator('.pile').evaluate((e) => (e as HTMLElement).style.getPropertyValue('--turn'))).toBe('');
+      expect(await page.locator('.view').evaluate((e) => (e as HTMLElement).style.getPropertyValue('--turn'))).toBe('');
     });
 
     test('header: stays, hides going down, returns as a bar, fresh on the next page', async ({ page }) => {
@@ -233,17 +253,21 @@ for (const lang of ['en', 'fa'] as const) {
     test('product page and basket, in both languages, after a refresh and when emptied', async ({ page }) => {
       await open(page, lang, 'mongra');
       await page.locator('#mongra-w-5').check({ force: true });
-      await expect(page.locator('.pile img')).toHaveAttribute('src', '/img/mongra-5.webp');
-      await expect(page.locator('.pile img')).toHaveAttribute('alt', t('{w} g of {n} saffron', { w: 5, n: name(0) }));
-      await expect(page.locator('.much')).toHaveText(t('{w} g is enough for about {k} pots of rice for four, at 20 threads each.', { w: 5, k: 125 }));
+      const picture = page.locator('.view > .on');
+      await expect(picture).toHaveAttribute('src', '/img/mongra-5.webp');
+      await page.locator('.pics button').nth(1).click();
+      await expect(picture).toHaveAttribute('src', '/img/mongra-close.webp');
+      await page.locator('.pics button').nth(0).click();
+      await expect(picture).toHaveAttribute('alt', t('{w} g of {n} saffron', { w: 5, n: name(0) }));
+      await expect(page.locator('.much:visible')).toHaveText(t('{w} g is enough for about {k} pots of rice for four, at 20 threads each.', { w: 5, k: 125 }));
       await expect(page.locator('.price')).toHaveText(t('Price on request'));
-      await page.locator('.pcol .btn').click();
-      await page.locator('.pcol .btn').click();
+      await page.locator('.deal .btn').click();
+      await page.locator('.deal .btn').click();
       await expect(page.locator('.added')).toContainText(t('{w} g of {n} is in your basket.', { w: 5, n: name(0) }));
       await expect(page.locator('.count:visible')).toHaveText(digits(lang, 2));
       await page.locator('#mongra-w-1').check({ force: true });
       await expect(page.locator('.added')).toBeEmpty();
-      await page.locator('.pcol .btn').click();
+      await page.locator('.deal .btn').click();
       expect(await saved(page)).toEqual([{ id: 'mongra', w: 5, q: 2 }, { id: 'mongra', w: 1, q: 1 }]);
 
       await page.locator('.added a').click();
@@ -270,7 +294,7 @@ for (const lang of ['en', 'fa'] as const) {
 
     test('order form: checks, Persian digits, message follows the basket, copying', async ({ page, browserName }) => {
       await open(page, lang, 'negin');
-      await page.locator('.pcol .btn').click();
+      await page.locator('.deal .btn').click();
       await page.locator('.added a').click();
       const err = page.locator('.err:visible');
       await page.locator('form .btn').click();
@@ -315,6 +339,11 @@ for (const lang of ['en', 'fa'] as const) {
       await page.locator('#c-reach').fill('ali@example.com');
       await page.locator('form .btn').click();
       await expect(page.locator('.ready textarea')).toHaveValue(`${t('A gift')}\n\nOne\nTwo\n\nAli\n${t('Reply to:')} ali@example.com`);
+      await expect(page.locator('form')).toBeHidden();
+      await page.locator('.acts button').last().click();
+      await expect(page.locator('.ready')).toBeHidden();
+      await expect(page.locator('#c-name')).toBeFocused();
+      await expect(page.locator('#c-msg')).toHaveValue('One\nTwo');
       await toTop(page);
       await page.locator('.logo').click();
       await expect(page).toHaveURL(link(lang, 'home'));
@@ -365,6 +394,6 @@ test('the basket follows changes made in another tab', async ({ context, page })
   await open(page, 'en', 'home');
   const second = await context.newPage();
   await open(second, 'fa', 'lacha');
-  await second.locator('.pcol .btn').click();
+  await second.locator('.deal .btn').click();
   await expect(page.locator('.count:visible')).toHaveText('1');
 });

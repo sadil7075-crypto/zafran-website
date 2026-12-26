@@ -1,4 +1,4 @@
-import { Button, Head, Statement } from '@/components/Basics';
+import { Button } from '@/components/Basics';
 import { Steps } from '@/components/Steep';
 import { ownerText } from '@/data/shop-details';
 import type { Text } from '@/i18n';
@@ -20,10 +20,13 @@ export function Story({ page }: { page: Page }) {
   const { t } = page;
   return (
     <>
-      <Head title={t('Our story')}>
-        <div className="panel wine"><img className="wide" src="/img/hero.webp" alt={t('Three red saffron threads joined to one pale stem')} width={2000} height={846} /></div>
-      </Head>
-      <Statement>{t('Saffron is the dried heart of a small purple crocus. It flowers for a few weeks in autumn, and the threads are still mostly picked by hand.')}</Statement>
+      <section className="hero story">
+        <img className="strand" src="/img/hero.webp" alt={t('Three red saffron threads joined to one pale stem')} width={2000} height={846} />
+        <div className="tell">
+          <h1 className="title">{t('Our story')}</h1>
+          <div><p>{t('Saffron is the dried heart of a small purple crocus. It flowers for a few weeks in autumn, and the threads are still mostly picked by hand.')}</p><Button page={page} to="contact">{t('Get in touch')}</Button></div>
+        </div>
+      </section>
       <section className="wrap facts">{facts.map(([n, text]) => <div key={n}><b>{t({ en: n, fa: n })}</b><p>{t(text)}</p></div>)}</section>
       <section className="harv"><div className="wrap"><h2 className="big">{t('From flower to jar')}</h2><Steps page={page} steps={harvest} /></div></section>
       <section className="wrap who">

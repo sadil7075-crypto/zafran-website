@@ -4,12 +4,12 @@ export const faPages = {
   // header, menu, footer
   "Skip to content": "رفتن به محتوای صفحه", "Language": "زبان", "Shop": "فروشگاه", "Saffron": "زعفران", "Contact": "تماس", "Basket": "سبد",
   "Zafran, home": "زعفران، صفحهٔ اصلی", "Zafran": "زعفران", "Main menu": "منوی اصلی", "Home": "خانه", "Recipes": "دستور پخت",
-  "How to use it": "روش مصرف", "Our story": "داستان ما", "Questions": "پرسش‌ها", "Delivery": "ارسال", "Footer": "پایین صفحه", "Help": "راهنما",
+  "How to use it": "روش مصرف", "Our story": "داستان ما", "Questions": "پرسش‌ها", "Delivery": "ارسال", "Help": "راهنما",
   "Delivery and returns": "ارسال و مرجوعی", "Privacy": "حریم خصوصی", "WhatsApp": "واتس‌اپ", "Email": "ایمیل",
   "[WhatsApp number]": "[شمارهٔ واتس‌اپ]", "[Email address]": "[نشانی ایمیل]",
 
   // home
-  "Six grades of saffron, one flower": "شش نوع زعفران، از یک گل",
+  "Six grades of saffron, one flower": "شش نوع زعفران، از یک گل", "Stop turning": "توقف چرخش", "Start turning": "شروع چرخش",
   "Dark, thick and all red, trimmed clear of the yellow.": "پررنگ، ضخیم و یکدست قرمز، بدون بخش زرد.",
   "Long, straight and all red, for when the threads will be seen.": "بلند، صاف و یکدست قرمز، برای وقتی که رشته‌ها دیده می‌شوند.",
   "Just the tips. Shorter, more broken and easy to crush.": "فقط سر رشته‌ها. کوتاه‌تر، شکسته‌تر و آسان برای ساییدن.",
@@ -48,6 +48,7 @@ export const faPages = {
   "All six grades of saffron, side by side: Mongra, Negin, Sargol, Pushal, Lacha and Dasteh.": "هر شش نوع زعفران کنار هم: مونگرا، نگین، سرگل، پوشال، لاچا و دسته.",
 
   // product pages
+  "The pile": "تودهٔ زعفران", "The threads, enlarged": "رشته‌ها، بزرگ‌شده",
   "Kashmiri saffron": "زعفران کشمیری", "Persian saffron cut": "برش ایرانی زعفران", "2 g of {n} saffron": "۲ گرم زعفران {n}", "Add to basket": "افزودن به سبد خرید", "{n} saffron": "زعفران {n}",
   "The all-red cut of Kashmiri saffron. The threads are dark and thick, and everything yellow has been trimmed away.": "برش یکدست قرمز زعفران کشمیری. رشته‌ها تیره و ضخیم‌اند و همهٔ بخش زرد جدا شده است.",
   "Long, straight threads, all red and hardly broken. It is the tidiest cut, so use it where people will see the threads.": "رشته‌های بلند و صاف، یکدست قرمز و کمتر شکسته. مرتب‌ترین برش است؛ جایی استفاده کنید که رشته‌ها دیده شوند.",
@@ -105,7 +106,8 @@ export const faPages = {
   "Answers about grades, ordering, storage, delivery and returns.": "پاسخ دربارهٔ انواع زعفران، سفارش، نگهداری، ارسال و مرجوعی.",
 
   // contact and basket
-  "Three saffron crocuses cut from coloured paper": "سه گل زعفران از کاغذ رنگی", "Ask us about a grade, an order or a gift.": "دربارهٔ انواع زعفران، سفارش یا هدیه از ما بپرسید.", "Open": "ساعت کار",
+  "Write to us": "برای ما بنویسید", "This writes the message. You send it on WhatsApp or by email.": "این فرم پیام را آماده می‌کند. خودتان آن را با واتس‌اپ یا ایمیل می‌فرستید.",
+  "Ask us about a grade, an order or a gift.": "دربارهٔ انواع زعفران، سفارش یا هدیه از ما بپرسید.", "Open": "ساعت کار",
   "Your name": "نام شما", "Email or phone": "ایمیل یا تلفن", "So we can reply to you.": "تا بتوانیم پاسخ بدهیم.", "What is it about?": "موضوع چیست؟", "Help me choose a grade": "کمک برای انتخاب نوع زعفران", "An order": "سفارش", "A gift": "هدیه", "Wholesale or restaurant supply": "خرید عمده یا رستورانی", "Something else": "موضوع دیگر",
   "Your message": "پیام شما", "Write my message": "پیام را آماده کن", "Your message is ready": "پیام شما آماده است", "Ask about a grade, an order or wholesale saffron.": "دربارهٔ انواع زعفران، سفارش یا خرید عمده بپرسید.",
   "Your basket is empty.": "سبد خرید شما خالی است.", "Ask to order": "درخواست سفارش", "We reply to confirm the price, delivery and payment. Nothing is charged on this site.": "ما قیمت، ارسال و پرداخت را در پاسخ تأیید می‌کنیم. در این سایت پولی از شما گرفته نمی‌شود.",

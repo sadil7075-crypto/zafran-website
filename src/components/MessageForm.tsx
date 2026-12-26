@@ -51,10 +51,12 @@ type Props = {
   write: (answers: Answers) => Written;
   title: string; messageLabel: string;
   className?: string; hidden?: boolean;
+  /** The finished message takes the place of the form, instead of standing under it. */
+  swap?: boolean;
   children: ReactNode;
 };
 
-export function MessageForm({ lang, write, title, messageLabel, className, hidden, children }: Props) {
+export function MessageForm({ lang, write, title, messageLabel, className, hidden, swap, children }: Props) {
   const form = useRef<HTMLFormElement>(null);
   const [checks, setChecks] = useState<Checks>({});
   const [sent, setSent] = useState<{ answers: Answers; time: number } | null>(null);
@@ -88,15 +90,16 @@ export function MessageForm({ lang, write, title, messageLabel, className, hidde
   return (
     <>
       <Context value={{ lang, checks }}>
-        <form ref={form} noValidate className={className} hidden={hidden} onInput={onInput} onBlur={onBlur} onSubmit={onSubmit}>{children}</form>
+        <form ref={form} noValidate className={className} hidden={hidden || (swap && sent !== null)} onInput={onInput} onBlur={onBlur} onSubmit={onSubmit}>{children}</form>
       </Context>
-      <Ready key={sent?.time} lang={lang} title={title} label={messageLabel} message={sent && !hidden ? write(sent.answers) : null} />
+      <Ready key={sent?.time} lang={lang} title={title} label={messageLabel} message={sent && !hidden ? write(sent.answers) : null}
+        className={className} change={swap ? () => { flushSync(() => setSent(null)); boxes()[0].focus(); } : undefined} />
     </>
   );
 }
 
 /** The written message, with the ways to send it. */
-function Ready({ lang, title, label, message }: { lang: Lang; title: string; label: string; message: Written | null }) {
+function Ready({ lang, title, label, message, className, change }: { lang: Lang; title: string; label: string; message: Written | null; className?: string; change?: () => void }) {
   const box = useRef<HTMLDivElement>(null), area = useRef<HTMLTextAreaElement>(null);
   const [copied, setCopied] = useState(false);
   const shown = message !== null;
@@ -112,7 +115,7 @@ function Ready({ lang, title, label, message }: { lang: Lang; title: string; lab
     setCopied(true);
   }
   return (
-    <div className="ready" hidden={!shown} tabIndex={-1} ref={box}>
+    <div className={className ? `ready ${className}` : 'ready'} hidden={!shown} tabIndex={-1} ref={box}>
       <h2>{title}</h2>
       <p className="how">{message && say(lang, whatsapp || email ? 'It has not been sent yet. Choose how to send it.' : 'It has not been sent. The shop’s WhatsApp and email still have to be added to this site, so for now you can copy it.')}</p>
       <textarea readOnly rows={9} aria-label={label} ref={area} value={message?.text ?? ''} />
@@ -120,6 +123,7 @@ function Ready({ lang, title, label, message }: { lang: Lang; title: string; lab
         {message && whatsapp && <a className="btn" href={`https://wa.me/${plainDigits(whatsapp).replace(/\D/g, '')}?text=${encodeURIComponent(message.text)}`}>{say(lang, 'Open in WhatsApp')}</a>}
         {message && email && <a className="btn" href={`mailto:${email}?subject=${encodeURIComponent(message.subject)}&body=${encodeURIComponent(message.text)}`}>{say(lang, 'Open in email')}</a>}
         {message && <button type="button" className="btn" onClick={copy}>{say(lang, copied ? 'Copied' : 'Copy message')}</button>}
+        {message && change && <button type="button" className="btn line" onClick={change}>{say(lang, 'Change it')}</button>}
       </div>
     </div>
   );

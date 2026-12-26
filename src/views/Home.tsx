@@ -1,6 +1,5 @@
 import { Button, Statement } from '@/components/Basics';
 import { Cut } from '@/components/Cut';
-import { Flower } from '@/components/Flower';
 import { FlowerWheel } from '@/components/FlowerWheel';
 import { RecipeCards } from '@/components/RecipeCards';
 import { Shelf } from '@/components/Shelf';
@@ -12,10 +11,8 @@ export function Home({ page }: { page: Page }) {
   const { t, to, name } = page;
   return (
     <>
-      <FlowerWheel title={t('Six grades of saffron, one flower')} previous={t('Previous grade')} next={t('Next grade')}
-        petals={products.map((p) => ({ id: p.id, href: to(p.id), name: name(p.id), short: t(p.short), see: t('See {n}', { n: name(p.id) }) }))}>
-        <Flower lang={page.lang} />
-      </FlowerWheel>
+      <FlowerWheel labels={{ title: t('Six grades of saffron, one flower'), previous: t('Previous grade'), next: t('Next grade'), stop: t('Stop turning'), start: t('Start turning') }}
+        petals={products.map((p) => ({ id: p.id, href: to(p.id), name: name(p.id), short: t(p.short), see: t('See {n}', { n: name(p.id) }) }))} />
       <Statement>{t('A saffron flower grows three red threads. How much of each thread is kept decides the grade, the colour it gives and the price.')}</Statement>
       <section className="wrap block"><h2 className="big">{t('Where the thread is cut')}</h2><Cut page={page} /></section>
       <Shelf page={page} title={t('The six grades')} list={products} />
