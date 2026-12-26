@@ -35,9 +35,9 @@ export const faPages = {
   "Zafran: saffron in six grades": "زعفران در شش نوع", "Six grades of saffron, from the red tips to the whole thread. See each one by weight and ask to order.": "شش نوع زعفران، از سر قرمز رشته تا رشتهٔ کامل. هر کدام را بر اساس وزن ببینید و درخواست سفارش بدهید.",
 
   // product list
-  "Single threads of saffron scattered on orange": "رشته‌های پراکندهٔ زعفران روی زمینهٔ نارنجی",
+ 
   "Six grades, all from the same flower. The first three keep only the red. The other three keep some of the pale stem as well.": "شش نوع، همه از یک گل. سه نوع اول فقط بخش قرمز را دارند. سه نوع دیگر کمی از ساقهٔ روشن را هم نگه می‌دارند.",
-  "Pick a grade": "یک نوع را انتخاب کنید", "Every pile is drawn to the same scale.": "همهٔ کپه‌ها با یک مقیاس نشان داده شده‌اند.", "Show": "نمایش", "All six": "هر شش نوع", "Only red": "فقط قرمز", "Red and yellow": "قرمز و زرد", "Weight": "وزن",
+  "Every pile is drawn to the same scale.": "همهٔ کپه‌ها با یک مقیاس نشان داده شده‌اند.", "Show": "نمایش", "All six": "هر شش نوع", "Only red": "فقط قرمز", "Red and yellow": "قرمز و زرد", "Weight": "وزن",
   "Side by side": "کنار هم", "Grade": "نوع", "What is kept": "کدام بخش", "Looks like": "ظاهر", "Best in": "مناسب برای",
   "Only the red": "فقط بخش قرمز", "Dark crimson, thick, slightly curled": "زرشکی تیره، ضخیم، کمی تاب‌دار", "Kehwa, biryani and slow-cooked milk": "چای کشمیری، بریانی و شیر آرام‌پز",
   "Bright red, long and even": "قرمز روشن، بلند و یکدست", "Finishing rice, desserts and gifts": "تزئین برنج، دسر و هدیه",
@@ -114,7 +114,7 @@ export const faPages = {
   "Town or city for delivery": "شهر مقصد", "Anything else? (optional)": "توضیح دیگری دارید؟ (اختیاری)", "Write my order request": "درخواست سفارش را آماده کن", "Your saffron order request.": "درخواست سفارش زعفران شما.",
 
   // delivery, privacy, not found
-  "& returns": "و مرجوعی", "Ordering": "سفارش", "Your basket sends us a request, not a payment. We reply to confirm the price, the delivery cost and how to pay.": "سبد خرید برای ما درخواست می‌فرستد، نه پرداخت. ما قیمت، هزینهٔ ارسال و روش پرداخت را در پاسخ تأیید می‌کنیم.",
+  "& returns": "و مرجوعی", "Your basket sends us a request, not a payment. We reply to confirm the price, the delivery cost and how to pay.": "سبد خرید برای ما درخواست می‌فرستد، نه پرداخت. ما قیمت، هزینهٔ ارسال و روش پرداخت را در پاسخ تأیید می‌کنیم.",
    "Returns": "مرجوعی",
   "If something is wrong": "اگر مشکلی بود", "Send us a photo and your order details through the": "یک عکس و مشخصات سفارش را بفرستید، از طریق", "contact page": "صفحهٔ تماس", "How delivery and returns work.": "ارسال و مرجوعی چگونه انجام می‌شود.",
   "What this site keeps": "این سایت چه نگه می‌دارد", "Your basket is saved in your own browser so it is still there when you come back. It is not sent to us until you send an order request.": "سبد خرید در مرورگر خودتان ذخیره می‌شود تا وقتی برمی‌گردید سر جایش باشد. تا درخواست سفارش را نفرستید، چیزی به ما نمی‌رسد.",

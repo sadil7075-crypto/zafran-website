@@ -123,7 +123,7 @@ function Ready({ lang, title, label, message, className, change }: { lang: Lang;
         {message && whatsapp && <a className="btn" href={`https://wa.me/${plainDigits(whatsapp).replace(/\D/g, '')}?text=${encodeURIComponent(message.text)}`}>{say(lang, 'Open in WhatsApp')}</a>}
         {message && email && <a className="btn" href={`mailto:${email}?subject=${encodeURIComponent(message.subject)}&body=${encodeURIComponent(message.text)}`}>{say(lang, 'Open in email')}</a>}
         {message && <button type="button" className="btn" onClick={copy}>{say(lang, copied ? 'Copied' : 'Copy message')}</button>}
-        {message && change && <button type="button" className="btn line" onClick={change}>{say(lang, 'Change it')}</button>}
+        {message && change && <button type="button" className="btn quiet" onClick={change}>{say(lang, 'Change it')}</button>}
       </div>
     </div>
   );

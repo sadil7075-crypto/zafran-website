@@ -4,8 +4,6 @@ import type { ReactNode } from 'react';
 import type { Lang, Slug, Two } from '@/data/types';
 import { other, type Page } from '@/lib/page';
 
-export const Dia = () => <i className="dia" aria-hidden="true" />;
-
 export const Mark = () => (
   <svg className="mark" viewBox="0 0 64 44" aria-hidden="true">
     <g fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round">
@@ -25,11 +23,29 @@ export const Button = ({ page, to, children, className = 'btn' }: { page: Page; 
   <Link className={className} href={page.to(to)}>{children}</Link>
 );
 
-/** The page title, and a picture under it on some pages. */
-export const Head = ({ title, children }: { title: ReactNode; children?: ReactNode }) => (
-  <header className="head"><h1 className="title">{title}</h1>{children}</header>
-);
+type OpeningProps = {
+  title: ReactNode; text: string;
+  /** A short line above the title. */
+  above?: string;
+  /** A photograph from public/img, or something drawn with one. */
+  picture: string | ReactNode;
+  /** An extra class on the picture side: a background colour, or tied and lined, which set the size of two photographs. */
+  look?: string;
+  /** The buttons, and anything that goes above them. */
+  children?: ReactNode;
+};
 
-export const Statement = ({ children }: { children: ReactNode }) => (
-  <section className="say wrap"><Dia /><p>{children}</p><Dia /></section>
+/** The first screen of a page: the title, one sentence and the buttons on one side, a picture on the other. */
+export const Opening = ({ title, text, above, picture, look, children }: OpeningProps) => (
+  <section className="hero prod">
+    <div className="sell">
+      {above && <p className="of serif">{above}</p>}
+      <h1 className="title">{title}</h1>
+      <p className="short">{text}</p>
+      {children}
+    </div>
+    <div className={look ? `view ${look}` : 'view'}>
+      {typeof picture === 'string' ? <img className="pile on" src={`/img/${picture}.webp`} alt="" width={1000} height={1000} fetchPriority="high" /> : picture}
+    </div>
+  </section>
 );

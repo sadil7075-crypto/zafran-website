@@ -1,4 +1,4 @@
-import { Button, Statement } from '@/components/Basics';
+import { Button } from '@/components/Basics';
 import { Cut } from '@/components/Cut';
 import { FlowerWheel } from '@/components/FlowerWheel';
 import { RecipeCards } from '@/components/RecipeCards';
@@ -13,8 +13,7 @@ export function Home({ page }: { page: Page }) {
     <>
       <FlowerWheel labels={{ title: t('Six grades of saffron, one flower'), previous: t('Previous grade'), next: t('Next grade'), stop: t('Stop turning'), start: t('Start turning') }}
         petals={products.map((p) => ({ id: p.id, href: to(p.id), name: name(p.id), short: t(p.short), see: t('See {n}', { n: name(p.id) }) }))} />
-      <Statement>{t('A saffron flower grows three red threads. How much of each thread is kept decides the grade, the colour it gives and the price.')}</Statement>
-      <section className="wrap block"><h2 className="big">{t('Where the thread is cut')}</h2><Cut page={page} /></section>
+      <section className="wrap block"><h2 className="big">{t('Where the thread is cut')}</h2><p className="sub">{t('A saffron flower grows three red threads. How much of each thread is kept decides the grade, the colour it gives and the price.')}</p><Cut page={page} /></section>
       <Shelf page={page} title={t('The six grades')} list={products} />
       <div className="mid buy">
         <p>{t('Add what you want to your basket and send it to us as an order request. We reply to confirm the price, delivery and payment. Nothing is charged on this site.')}</p>

@@ -1,4 +1,4 @@
-import { Button, Head, Statement } from '@/components/Basics';
+import { Button, Opening } from '@/components/Basics';
 import { Steep } from '@/components/Steep';
 import type { Text } from '@/i18n';
 import type { Page } from '@/lib/page';
@@ -13,10 +13,12 @@ export function Guide({ page }: { page: Page }) {
   const { t } = page;
   return (
     <>
-      <Head title={<>{t('How to')}<br />{t('use it')}</>} />
-      <Statement>{t('Saffron needs time and a little warmth. Dropped in dry at the end, most of its colour stays in the thread.')}</Statement>
-      <Steep page={page} id="gd-min" />
-      <section className="wrap block">
+      <Opening title={<>{t('How to')}<br />{t('use it')}</>} text={t('Saffron needs time and a little warmth. Dropped in dry at the end, most of its colour stays in the thread.')}
+        picture={<img className="on" src="/img/scatter.webp" alt="" width={2000} height={840} fetchPriority="high" />} look="water">
+        <p className="acts"><a className="btn" href="#steep">{t('Let it steep')}</a><a className="btn quiet" href="#amount">{t('How much?')}</a></p>
+      </Opening>
+      <div id="steep"><Steep page={page} id="gd-min" /></div>
+      <section className="wrap block" id="amount">
         <h2 className="big">{t('How much?')}</h2>
         <div className="scroll">
           <table className="cmp amtb">

@@ -66,18 +66,22 @@ for (const lang of ['en', 'fa'] as const) {
     });
 
     test('first section is one screen and titles stay modest', async ({ page }) => {
-      test.setTimeout(120_000);
+      test.setTimeout(240_000);
       for (const [width, height] of [[1920, 1080], [1440, 900], [1366, 680], [820, 1180], [390, 844], [360, 640]]) {
         await page.setViewportSize({ width, height });
-        for (const slug of ['home', 'saffron', 'mongra', 'kehwa', 'story'] as Slug[]) {
+        for (const slug of ['home', 'saffron', 'mongra', 'recipes', 'kehwa', 'guide', 'story', 'questions', 'basket', 'delivery', 'privacy', '404'] as Slug[]) {
           await open(page, lang, slug);
           const at = `${slug} ${width}x${height}`;
           const m = await page.evaluate(() => ({
-            end: document.querySelector('.hero, .head')!.getBoundingClientRect().bottom,
+            end: document.querySelector('.hero')!.getBoundingClientRect().bottom,
             action: document.querySelector('.hero .btn')?.getBoundingClientRect().bottom ?? 0,
+            picture: [...document.querySelectorAll('.hero img')].some((i) => { const r = i.getBoundingClientRect(); return i.checkVisibility({ visibilityProperty: true }) && r.width > 80 && r.top < innerHeight - 40; }),
             size: parseFloat(getComputedStyle(document.querySelector('h1.title')!).fontSize),
           }));
-          expect(Math.abs(m.end - height), at).toBeLessThanOrEqual(1);
+          // on a phone the six grades run on below, but the first two begin on the first screen
+          if (slug === 'saffron' && width <= 720) await expect(page.locator('.grid .card').first()).toBeInViewport();
+          else expect(Math.abs(m.end - height), at).toBeLessThanOrEqual(1);
+          expect(m.picture, at).toBe(true);
           expect(m.action, at).toBeLessThanOrEqual(height);
           expect(m.size, at).toBeLessThanOrEqual(92);
         }
@@ -226,6 +230,15 @@ for (const lang of ['en', 'fa'] as const) {
       await expect(slider).toHaveValue('10');
     });
 
+    test('saffron: all six grades on the first screen, and the way to the comparison', async ({ page }) => {
+      await open(page, lang, 'saffron');
+      for (const card of await page.locator('.grid .card').all()) await expect(card).toBeInViewport({ ratio: 1 });
+      const text = (await page.locator('.note p').boundingBox())!, button = (await page.locator('.note .btn').boundingBox())!;
+      expect(text.x + text.width <= button.x || button.x + button.width <= text.x || text.y + text.height <= button.y).toBe(true);
+      await page.locator('.note .btn').click();
+      await expect(page.locator('#compare h2')).toBeInViewport();
+    });
+
     test('product list: filters, and the choice is kept after going back and refreshing', async ({ page }) => {
       await open(page, lang, 'saffron');
       const cards = page.locator('.grid .card:visible');
@@ -292,6 +305,20 @@ for (const lang of ['en', 'fa'] as const) {
       expect(await saved(page)).toEqual([]);
     });
 
+    test('basket with packs: the packs and the way to the form are on the first screen', async ({ page }) => {
+      await open(page, lang, 'home');
+      await page.evaluate(() => localStorage.setItem('zafran-basket', JSON.stringify([{ id: 'mongra', w: 5, q: 2 }, { id: 'pushal', w: 2, q: 1 }])));
+      for (const [width, height] of [[1440, 900], [390, 844]]) {
+        await page.setViewportSize({ width, height });
+        await open(page, lang, 'basket');
+        await expect(page.locator('.ln')).toHaveCount(2);
+        await expect(page.locator('.ln').nth(1)).toBeInViewport({ ratio: 1 });
+        await expect(page.locator('.hero .btn:visible')).toBeInViewport({ ratio: 1 });
+        await page.locator('.hero .btn:visible').click();
+        await expect(page.locator('#b-name')).toBeInViewport();
+      }
+    });
+
     test('order form: checks, Persian digits, message follows the basket, copying', async ({ page, browserName }) => {
       await open(page, lang, 'negin');
       await page.locator('.deal .btn').click();
@@ -315,10 +342,10 @@ for (const lang of ['en', 'fa'] as const) {
       await expect(area).toHaveValue(text(1));
       await page.locator('.ln .qty button').nth(1).click();
       await expect(area).toHaveValue(text(2));
-      await expect(page.locator('.acts > *')).toHaveText([t('Copy message')]);
+      await expect(page.locator('.ready .acts > *')).toHaveText([t('Copy message')]);
       if (browserName === 'chromium') await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-      await page.locator('.acts button').click();
-      await expect(page.locator('.acts button')).toHaveText(t('Copied'));
+      await page.locator('.ready .acts button').click();
+      await expect(page.locator('.ready .acts button')).toHaveText(t('Copied'));
       if (browserName === 'chromium') expect((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r/g, '')).toBe(text(2));
     });
 
@@ -340,6 +367,8 @@ for (const lang of ['en', 'fa'] as const) {
       await page.locator('form .btn').click();
       await expect(page.locator('.ready textarea')).toHaveValue(`${t('A gift')}\n\nOne\nTwo\n\nAli\n${t('Reply to:')} ali@example.com`);
       await expect(page.locator('form')).toBeHidden();
+      const [first, last] = await Promise.all([0, 1].map((i) => page.locator('.acts button').nth(i).boundingBox()));
+      expect(first!.x + first!.width <= last!.x || last!.x + last!.width <= first!.x).toBe(true);
       await page.locator('.acts button').last().click();
       await expect(page.locator('.ready')).toBeHidden();
       await expect(page.locator('#c-name')).toBeFocused();

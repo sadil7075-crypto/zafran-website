@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { OtherName, Statement } from '@/components/Basics';
+import { OtherName } from '@/components/Basics';
 import { Cut } from '@/components/Cut';
 import { Buy, ChosenWeight, Enough, Pictures } from '@/components/Product';
 import { Shelf } from '@/components/Shelf';
@@ -26,7 +26,6 @@ export function Product({ page, product: p }: { page: Page; product: ProductData
         </div>
         <Pictures pile={t('The pile')} near={t('The threads, enlarged')} nearAlt={t('{n} threads laid out side by side, enlarged', { n: name(p.id) })} />
       </section>
-      <Statement>{t(p.long)}</Statement>
       {/* on phones these stand here, so the first screen keeps its room for the button */}
       <section className="wrap info">{facts.map(([title, text]) => <div key={title}><h2>{title}</h2><p>{text}</p></div>)}</section>
       <section className="wrap duo">
@@ -42,7 +41,7 @@ export function Product({ page, product: p }: { page: Page; product: ProductData
           </dl>
         </div>
       </section>
-      <section className="wrap block"><h2 className="big">{t(p.kept)}</h2><Cut page={page} product={p} /></section>
+      <section className="wrap block"><h2 className="big">{t(p.kept)}</h2><p className="sub">{t(p.long)}</p><Cut page={page} product={p} /></section>
       <Shelf page={page} title={t('The other grades')} list={products.filter((q) => q !== p)} />
     </ChosenWeight>
   );
