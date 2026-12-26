@@ -48,13 +48,12 @@ function PageHeader({ lang, text, slug }: Props & { slug: Slug }) {
     return () => { removeEventListener('keydown', onKey); document.body.classList.remove('open'); };
   }, [open]);
 
-  // stays with the flower, hides while reading down, returns on the way up
+  // there at the top of a page, hides while reading down, returns on the way up
   useEffect(() => {
     let was = scrollY;
     const onScroll = () => {
-      const y = scrollY, flower = document.querySelector<HTMLElement>('[data-wheel]');
-      const free = flower?.offsetHeight ? flower.offsetHeight - innerHeight : 40;
-      if (y <= free) setPlace('');
+      const y = scrollY;
+      if (y <= 40) setPlace('');
       else if (Math.abs(y - was) > 4) setPlace(y < was ? ' bar' : ' away');
       was = y;
     };

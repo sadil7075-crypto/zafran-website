@@ -65,19 +65,40 @@ for (const lang of ['en', 'fa'] as const) {
       }
     });
 
+    test('first section is one screen and titles stay modest', async ({ page }) => {
+      test.setTimeout(120_000);
+      for (const [width, height] of [[1920, 1080], [1440, 900], [1366, 680], [820, 1180], [390, 844], [360, 640]]) {
+        await page.setViewportSize({ width, height });
+        for (const slug of ['home', 'saffron', 'mongra', 'kehwa', 'story'] as Slug[]) {
+          await open(page, lang, slug);
+          const at = `${slug} ${width}x${height}`;
+          const m = await page.evaluate(() => ({
+            end: document.querySelector('.stage, .prod, .head')!.getBoundingClientRect().bottom,
+            action: document.querySelector('.stage .btn:not([hidden] *), .prod .btn')?.getBoundingClientRect().bottom ?? 0,
+            size: parseFloat(getComputedStyle(document.querySelector('h1.title, .nm:not([hidden]) h2')!).fontSize),
+          }));
+          expect(Math.abs(m.end - height), at).toBeLessThanOrEqual(1);
+          expect(m.action, at).toBeLessThanOrEqual(height);
+          expect(m.size, at).toBeLessThanOrEqual(116);
+        }
+      }
+    });
+
     test('flower: scrolling, arrows and markers', async ({ page }) => {
       await open(page, lang, 'home');
       const shown = page.locator('.nm:visible h2'), sign = lang === 'fa' ? 1 : -1;
       await expect(shown).toHaveText(name(0));
-      await page.evaluate(() => { const w = document.querySelector<HTMLElement>('.wheel')!; scrollTo(0, ((w.offsetHeight - innerHeight) * 2) / 5); });
+      await page.evaluate(() => scrollTo(0, (innerHeight * 0.6 * 2) / 5));
       await expect(shown).toHaveText(name(2));
       await expect.poll(() => angle(page)).toBe(sign * 120);
       await expect(page.locator('.six .dia').nth(2)).toHaveClass('dia on');
       await expect(page.locator('.orb').nth(2)).toHaveClass('orb on');
+      const y = await page.evaluate(() => scrollY);
       await page.locator('.arr.next').click();
       await expect(shown).toHaveText(name(3));
       await page.locator('.arr.prev').click();
       await expect(shown).toHaveText(name(2));
+      expect(await page.evaluate(() => scrollY)).toBe(y);
       await page.evaluate(() => scrollTo(0, 0));
       await expect(shown).toHaveText(name(0));
       await page.locator('.arr.prev').click();
@@ -87,7 +108,8 @@ for (const lang of ['en', 'fa'] as const) {
 
     test('flower: found where it was left after visiting a product and going back', async ({ page }) => {
       await open(page, lang, 'home');
-      await page.evaluate(() => { const w = document.querySelector<HTMLElement>('.wheel')!; scrollTo(0, ((w.offsetHeight - innerHeight) * 3) / 5); });
+      await page.locator('.arr.next').click();
+      await page.evaluate(() => scrollTo(0, (innerHeight * 0.6 * 2) / 5));
       await expect(page.locator('.nm:visible h2')).toHaveText(name(3));
       const y = await page.evaluate(() => scrollY);
       await page.locator('.nm:visible .btn').click();
@@ -115,12 +137,12 @@ for (const lang of ['en', 'fa'] as const) {
     test('header: stays, hides going down, returns as a bar, fresh on the next page', async ({ page }) => {
       await open(page, lang, 'home');
       const top = page.locator('.top');
-      await page.evaluate(() => scrollTo(0, 600));
+      await page.evaluate(() => scrollTo(0, 30));
       await page.waitForTimeout(150);
       await expect(top).toHaveClass('top');
-      await page.evaluate(() => scrollTo(0, 3500));
+      await page.evaluate(() => scrollTo(0, 2000));
       await expect(top).toHaveClass('top away');
-      await page.evaluate(() => scrollTo(0, 3300));
+      await page.evaluate(() => scrollTo(0, 1800));
       await expect(top).toHaveClass('top bar');
       await page.locator('.top a[href$="/contact"]').click();
       await expect(page).toHaveURL(link(lang, 'contact'));

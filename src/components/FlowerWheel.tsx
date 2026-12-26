@@ -3,40 +3,39 @@ import Link from 'next/link';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { GradeId } from '@/data/types';
 import { calm } from '@/lib/motion';
+import { useVisitState } from '@/lib/visit';
 
 export type Petal = { id: GradeId; href: string; name: string; short: string; see: string };
 
-/** The home page flower: it turns one petal, and shows the next grade, for each step scrolled. children: the drawn flower. */
+/** The home page flower: one screen high. It turns a petal, and shows the next grade, for each step scrolled or arrow pressed. children: the drawn flower. */
 export function FlowerWheel({ petals, title, previous, next, children }: { petals: Petal[]; title: string; previous: string; next: string; children: ReactNode }) {
   const wheel = useRef<HTMLElement>(null), spin = useRef<HTMLDivElement>(null);
-  const [at, setAt] = useState(0);
-  const last = petals.length - 1;
-  const room = () => wheel.current!.offsetHeight - innerHeight;
-  const turnTo = (petal: number) => spin.current!.style.setProperty('--a', `${-petal * 60}deg`);
+  // the arrows choose a petal; scrolling turns on from there. Both can pass the last petal and carry on round.
+  const [chosen, setChosen] = useVisitState<number>('petal', 0);
+  const [scrolled, setScrolled] = useState(0);
+  const count = petals.length, at = (((chosen + scrolled) % count) + count) % count;
 
   const turn = useCallback(() => {
-    if (calm() || !wheel.current?.offsetHeight) return;
-    const t = Math.min(1, Math.max(0, -wheel.current.getBoundingClientRect().top / Math.max(1, room()))) * last;
+    if (!wheel.current || !spin.current) return; // a last scroll can arrive while leaving the page
+    // all petals have passed by the time the name leaves the top of the screen
+    const t = calm() ? 0 : Math.min(1, Math.max(0, -wheel.current.getBoundingClientRect().top / (innerHeight * 0.6))) * (count - 1);
     const i = Math.floor(t), f = Math.min(1, Math.max(0, (t - i - 0.2) / 0.6));
-    turnTo(i + f * f * (3 - 2 * f));
-    setAt(Math.round(t));
-  }, [last]);
+    spin.current.style.setProperty('--a', `${-(chosen + i + f * f * (3 - 2 * f)) * 60}deg`);
+    setScrolled(Math.round(t));
+  }, [chosen, count]);
 
   useLayoutEffect(turn, [turn]);
   useEffect(() => {
-    addEventListener('scroll', turn, { passive: true });
-    addEventListener('resize', turn, { passive: true });
-    return () => { removeEventListener('scroll', turn); removeEventListener('resize', turn); };
+    const onScroll = () => { spin.current?.classList.remove('glide'); turn(); };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll, { passive: true });
+    return () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); };
   }, [turn]);
 
-  const go = (step: number) => {
-    const i = (at + step + petals.length) % petals.length;
-    if (calm()) { turnTo(i); setAt(i); }
-    else scrollTo({ top: wheel.current!.getBoundingClientRect().top + scrollY + (room() * i) / last, behavior: 'smooth' });
-  };
+  const go = (step: number) => { spin.current?.classList.add('glide'); setChosen(chosen + step); };
 
   return (
-    <section className="wheel" data-wheel="" ref={wheel}>
+    <section className="wheel" ref={wheel}>
       <div className="stage">
         <h1 className="sr">{title}</h1>
         <div className="spin" ref={spin}>
